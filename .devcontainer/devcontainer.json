@@ -1,0 +1,32 @@
+// Python + uv dev container. JAX's CUDA libraries are installed by `uv sync` (jax[cuda12]),
+// so only an NVIDIA driver and the NVIDIA container toolkit are needed on the host.
+//
+// Runs as root: with rootless Docker/Podman, container root is your host user, so files in
+// the workspace keep your ownership. For GPU support, set `no-cgroups = true` in
+// /etc/nvidia-container-runtime/config.toml on the host.
+{
+	"name": "dehazing-diffusion",
+	"image": "mcr.microsoft.com/devcontainers/python:3.12",
+	"runArgs": ["--gpus", "all", "--shm-size", "16g"],
+	"remoteUser": "root",
+	"containerEnv": {
+		"KERAS_BACKEND": "jax",
+		// Outside the workspace so it never clashes with a host .venv.
+		"UV_PROJECT_ENVIRONMENT": "/opt/venv"
+	},
+	"postCreateCommand": "pip install uv && uv sync",
+	// Mount your dataset, e.g. (then set DEHAZE_DATA_DIR=/data in .env):
+	// "mounts": ["source=/path/to/data,target=/data,type=bind,readonly"],
+	"customizations": {
+		"vscode": {
+			"settings": {
+				"python.defaultInterpreterPath": "/opt/venv/bin/python"
+			},
+			"extensions": [
+				"ms-python.python",
+				"charliermarsh.ruff",
+				"h5web.vscode-h5web"
+			]
+		}
+	}
+}

@@ -1,0 +1,22 @@
+# environment
+.venv/
+.env
+__pycache__/
+.ruff_cache/
+*.vscode/
+
+# data, models and outputs
+data/
+results/
+temp/
+*.hdf5
+*.npy
+*.npz
+
+# figures
+*.pdf
+*.svg
+*.png
+*.gif
+
+!assets/**
