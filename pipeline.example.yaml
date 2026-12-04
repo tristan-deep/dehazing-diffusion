@@ -1,0 +1,37 @@
+# Example zea pipeline for a dataset of beamformed IQ lines from a phased array (sector scan).
+# Copy it next to your data as `pipeline.yaml` and fill in the values for your acquisition.
+# See https://zea.readthedocs.io/en/latest/pipeline.html and
+# https://zea.readthedocs.io/en/latest/config.html for the available operations and parameters.
+#
+# Operations before `envelope_detect` (here a harmonic filter) are applied to the data before
+# dehazing; the rest turns IQ into B-mode images and must include `scan_convert`.
+
+parameters:
+  # acquisition
+  sampling_frequency:       # Hz, sampling rate of the IQ data
+  demodulation_frequency:   # Hz, used to convert IQ to RF and back
+  sound_speed:              # m/s
+  # harmonic filter: complex low-pass around baseband (removes the fundamental)
+  center_frequency:         # Hz, passband centre in baseband (0 for harmonic imaging)
+  bandwidth:                # Hz, passband width
+  # polar grid of the beamformed lines
+  zlims:                    # [first, last] sample depth in m
+  polar_limits:             # [first, last] line angle in rad
+  grid_size_z:              # depth samples
+  grid_size_x:              # lines
+  # Cartesian extent of the scan-converted image (zea requires these with a polar grid)
+  xlims:                    # [min, max] in m
+  ylims:                    # [min, max] in m
+  # display
+  resolution:               # m, pixel size after scan conversion
+  dynamic_range:            # [min, max] in dB
+
+pipeline:
+  operations:
+    - name: low_pass_filter
+      params:
+        num_taps:           # filter length
+    - envelope_detect
+    - normalize
+    - log_compress
+    - scan_convert
